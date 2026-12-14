@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nutrinova</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f7ee;color:#183f30;font:16px/1.5 system-ui;margin:0 auto;max-width:540px;padding:24px 20px 100px}
+header{font: bold 30px Georgia;letter-spacing:-1.5px;margin:10px 0 30px}
+article{background:#163f30;color:#ffffed;border-radius:28px;padding:30px 24px;margin-bottom:22px;overflow:hidden}
+h1,h2{font:normal 40px/1.06 Georgia;margin:10px 0 20px;letter-spacing:-1px}h2{font-size:29px}
+button,input,textarea{font:inherit;color:inherit;border:0;border-radius:16px;padding:14px;width:100%;margin:5px 0}
+button{background:#dceacb;font-weight:650;cursor:pointer}button.primary{background:#184a35;color:white}
+nav{display:flex;position:fixed;bottom:0;left:0;right:0;max-width:540px;margin:auto;background:white;padding:8px}
+nav button{background:white;padding:10px 0}nav button.active{background:#dceacb}
+label{display:flex;align-items:center;justify-content:space-between}label input{width:36%}
+img{max-width:100%;max-height:400px}#rating{font:64px Georgia;color:#c7ee8e}
+.art{height:150px;display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#40795a,transparent)}
+.pack{transform:rotate(-12deg);background:linear-gradient(100deg,#abc960,#e3f4aa,#b9dc78);color:#1c4233;padding:16px 20px;border-block:7px double #87a455;font:bold 22px Georgia;box-shadow:10px 15px 20px #102f25}
+.pack:after{content:"";display:block;height:40px;background:repeating-linear-gradient(#436339 0 2px,transparent 2px 7px);margin-top:10px}
+
+body:has(#Loading:not([hidden])) nav{display:none}
+#Loading{text-align:center}
+#loadingImage{width:100%;height:34vh;object-fit:contain}
+progress{width:100%;accent-color:#d5f68c}
+.sweep{position:relative;overflow:hidden}
+.sweep:after{content:"";position:absolute;left:0;width:100%;height:3px;background:#cbff80;box-shadow:0 0 16px #acfe5a;animation:move 1.8s infinite alternate ease-in-out}
+@keyframes move{from{top:2%}to{top:96%}}
+#readings div,#list details{display:flex;justify-content:space-between;border-bottom:1px solid #cdd9ca;padding:12px 0}
+#list details{display:block}
+#Result article{text-align:center;padding:20px}
+#Result summary{cursor:pointer;font-weight:600}
+#reason{text-align:left}
+
+#Loading article{background:radial-gradient(circle at 50% 34%,#487857,#103528 64%);padding:36px 22px 32px}
+.orbit{position:relative;width:min(64vw,280px);aspect-ratio:1;margin:12px auto 40px;display:grid;place-items:center}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:1px solid #cdf8ae55;animation:spin 6s linear infinite}
+.orbit i:before{content:"";position:absolute;top:50%;left:-6px;width:12px;height:12px;background:#ddff86;box-shadow:0 0 20px #d7ff83;border-radius:100% 0;transform:rotate(40deg)}
+.orbit i:nth-child(3){inset:-6%;animation:spin 9s linear infinite reverse}
+.orbit i:last-child{inset:5%;animation-duration:4s;animation-delay:-2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sweep{border-radius:50%;width:82%;aspect-ratio:1;box-shadow:0 0 26px #acd8784d}
+#loadingImage{height:100%;object-fit:cover}
+.sweep:after{box-shadow:0 -18px 26px 12px #d1ff8466}
+#stage{min-height:48px;color:#dcf2c9}
+#scanProgress{height:7px}
+#Loading h2{font-size:36px}
+@media(prefers-reduced-motion:reduce){.orbit i,.sweep:after{animation:none}}
+@media(max-height:740px){.art{height:90px}.pack{transform:scale(.65) rotate(-12deg)}article{padding:16px}header{margin-bottom:14px}h1{font-size:32px}}
+</style>
+<header>Nutrinova <small style="font:14px system-ui;letter-spacing:0">v1.5</small></header>
+<section id="Loading" hidden><article><div class="orbit"><div class="sweep"><img id="loadingImage" alt=""></div><i></i><i></i><i></i></div><h2>Inside your pack</h2><p id="stage" role="status"></p><progress id="scanProgress" max="1"></progress></article></section>
+<section id="Scan">
+<article><div class="art"><div class="pack">Oats</div></div><h1>Read your label</h1>Fill the frame with the nutrition table, including the per 100 g heading or serving weight.</article>
+<button class="primary" onclick="camera.click()">Take a photo</button><button onclick="gallery.click()">Choose a photo</button>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="gallery" type="file" accept="image/*" hidden>
+<p id="statusText" role="status">Photos are processed on this device.</p>
+<button onclick="review({},'')">Enter values manually</button>
+</section>
+<section id="Retry" hidden>
+<h2>Label check</h2><button onclick="gallery.click()">Choose another photo</button><div id="detected"></div>
+<p id="missing"></p><p>For a score, drag a box around the table, including the column headings. Or take a closer photo.</p>
+<canvas id="cropBox" style="max-width:100%;max-height:34vh;touch-action:none;display:block;margin:auto"></canvas>
+<button id="retryScan" class="primary" disabled>Read selected area</button>
+<button onclick="camera.click()">Take another photo</button>
+
+<button id="partial">Review detected values</button></section>
+<section id="Review" hidden><h2>Check the label</h2><img id="preview" alt="">
+<p>Confirm values per 100 g of solid food. Check the column and units before scoring.</p>
+<form id="facts"><input id="product" placeholder="Product name" maxlength="80"><div id="fields"></div>
+Ingredients, separated by commas<textarea id="ingredients"></textarea><button class="primary">Calculate score</button></form></section>
+<section id="Result" hidden><article><h2 id="titleText"></h2>Nutrinova score · experimental<br><div id="rating"></div><details><summary>How this score works</summary><p id="reason"></p></details></article>
+<p id="caution" role="status"></p><h2 id="basis">Per 100 g</h2><div id="readings"></div><h2>Ingredients</h2><div id="list"></div><div id="closeUp"><button onclick="camera.click()">Photograph ingredients</button><button onclick="gallery.click()">Choose ingredient photo</button></div><button id="save" class="primary">Log item</button><button id="edit" onclick="show('Review')">Check photo or edit</button></section>
+<section id="History" hidden><h2>Food log</h2><div id="entries"></div></section>
+<section id="Insights" hidden><h2>Nutrinova Wrap</h2><select id="period" onchange="wrap()"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><p id="summary"></p><h3>Frequent ingredients</h3><p id="common"></p></section>
+<nav><button onclick="show('Scan')">Scan</button><button onclick="show('History')">History</button><button onclick="show('Insights')">Insights</button></nav>
+<script src="tesseract.min.js"></script><script src="model.js"></script><script src="app.js"></script></html>
+
+
+
+
+
