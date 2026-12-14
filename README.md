@@ -1,6 +1,6 @@
-# Nutrinova 1.5
+# Nutrinova 1.8.1
 
-The APK uses the Android WebView wrapper in android-local and the offline app in web. The supplied APK is signed for testing. All recognition runs on the device. History stays on the device.
+The Android WebView app reads labels offline using Tesseract, with a ruled-table reader and word-position parsing. History stays on the device. Enabling AI with a personal Gemini key sends label photos to Google. Clear the saved key to return to offline mode.
 
 ## Run the web app
 Install Node.js 20 or later. From this folder run `node scanner/serve.js` and visit http://localhost:8095/ in Chrome. Stop with Ctrl+C. The included web assets are ready to use. The server listens on the local network.

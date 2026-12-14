@@ -45,14 +45,14 @@ progress{width:100%;accent-color:#d5f68c}
 @media(prefers-reduced-motion:reduce){.orbit i,.sweep:after{animation:none}}
 @media(max-height:740px){.art{height:90px}.pack{transform:scale(.65) rotate(-12deg)}article{padding:16px}header{margin-bottom:14px}h1{font-size:32px}}
 </style>
-<header>Nutrinova <small style="font:14px system-ui;letter-spacing:0">v1.5</small></header>
+<header>Nutrinova <small style="font:14px system-ui;letter-spacing:0">v1.8.1</small></header>
 <section id="Loading" hidden><article><div class="orbit"><div class="sweep"><img id="loadingImage" alt=""></div><i></i><i></i><i></i></div><h2>Inside your pack</h2><p id="stage" role="status"></p><progress id="scanProgress" max="1"></progress></article></section>
 <section id="Scan">
 <article><div class="art"><div class="pack">Oats</div></div><h1>Read your label</h1>Fill the frame with the nutrition table, including the per 100 g heading or serving weight.</article>
 <button class="primary" onclick="camera.click()">Take a photo</button><button onclick="gallery.click()">Choose a photo</button>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden>
 <input id="gallery" type="file" accept="image/*" hidden>
-<p id="statusText" role="status">Photos are processed on this device.</p>
+<p id="statusText" role="status">Offline scanning is on by default.</p>
 <button onclick="review({},'')">Enter values manually</button>
 </section>
 <section id="Retry" hidden>
@@ -64,7 +64,7 @@ progress{width:100%;accent-color:#d5f68c}
 
 <button id="partial">Review detected values</button></section>
 <section id="Review" hidden><h2>Check the label</h2><img id="preview" alt="">
-<p>Confirm values per 100 g of solid food. Check the column and units before scoring.</p>
+<p>Confirm values per 100 g or 100 ml. Check the column and units before scoring.</p>
 <form id="facts"><input id="product" placeholder="Product name" maxlength="80"><div id="fields"></div>
 Ingredients, separated by commas<textarea id="ingredients"></textarea><button class="primary">Calculate score</button></form></section>
 <section id="Result" hidden><article><h2 id="titleText"></h2>Nutrinova score · experimental<br><div id="rating"></div><details><summary>How this score works</summary><p id="reason"></p></details></article>
@@ -72,7 +72,7 @@ Ingredients, separated by commas<textarea id="ingredients"></textarea><button cl
 <section id="History" hidden><h2>Food log</h2><div id="entries"></div></section>
 <section id="Insights" hidden><h2>Nutrinova Wrap</h2><select id="period" onchange="wrap()"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><p id="summary"></p><h3>Frequent ingredients</h3><p id="common"></p></section>
 <nav><button onclick="show('Scan')">Scan</button><button onclick="show('History')">History</button><button onclick="show('Insights')">Insights</button></nav>
-<script src="tesseract.min.js"></script><script src="model.js"></script><script src="app.js"></script></html>
+<script src="tesseract.min.js"></script><script src="model.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
 
 
 

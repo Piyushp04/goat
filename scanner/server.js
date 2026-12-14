@@ -49,9 +49,9 @@ function extract(text) {
   return { text, values, grams, ingredients: parseIngredients(text.split(/nutritional information|do not buy|store in a cool/i)[0]).join(', ') };
 }
 
-function score(values) {
+function score(values, drink) {
   const model = calculateFsaNpmScore(values, { amount_g: 100 });
-  return { rating: Math.max(0, Math.min(10, Math.round(8 - model.score / 3))),
+  return { rating: Math.max(0, Math.min(10, Math.round((drink ? 7 : 8) - model.score / 3))),
     penalties: model.aPoints, credits: model.cPoints };
 }
 
