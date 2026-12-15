@@ -44,15 +44,44 @@ progress{width:100%;accent-color:#d5f68c}
 #Loading h2{font-size:36px}
 @media(prefers-reduced-motion:reduce){.orbit i,.sweep:after{animation:none}}
 @media(max-height:740px){.art{height:90px}.pack{transform:scale(.65) rotate(-12deg)}article{padding:16px}header{margin-bottom:14px}h1{font-size:32px}}
+
+body{background:#f5f7f1;padding:18px 20px 108px;color:#103f35}
+header{display:flex;align-items:center;gap:10px;margin:0 0 20px;font:600 28px Georgia;letter-spacing:-1.5px}
+header small{font:12px system-ui;letter-spacing:0;margin-left:auto;color:#527365}
+#Scan .hero{background:radial-gradient(ellipse at 72% 25%,#347965,#103f35 68%);text-align:center;padding:26px 18px;border-radius:30px}
+.hero p{max-width:320px;margin:auto;color:#e1eee1;font-size:15px}
+.hero h1{font-size:37px;margin:18px 0 8px}
+.target{position:relative;display:grid;place-items:center;margin:auto;width:154px;height:clamp(112px,21vh,178px);background:radial-gradient(ellipse,#90c39544,transparent 69%)}
+.target:before,.target:after{content:"";position:absolute;inset:0;border:2px solid #d7ffad;border-radius:20px;clip-path:polygon(0 0,20% 0,20% 20%,80% 20%,80% 0,100% 0,100% 100%,80% 100%,80% 80%,20% 80%,20% 100%,0 100%,0 80%,20% 80%,20% 20%,0 20%)}
+.target:after{clip-path:none;inset:10% 0 auto;height:2px;background:#caff72;box-shadow:0 0 12px #caff72;border:0;animation:beam 3s ease-in-out infinite alternate}
+@keyframes beam{to{top:90%}}
+.bag{height:86%;aspect-ratio:.74;background:linear-gradient(102deg,#ffac62,#ffe2ac 62%,#f5a364);color:#50241a;display:grid;place-content:center;border-block:7px double #c77743;box-shadow:8px 12px 18px #092b2599;transform:rotate(-10deg);animation:floatBag 4s ease-in-out infinite alternate}
+.bag b{font:italic bold 30px Georgia;letter-spacing:-2px}.bag span{color:#bc4820;font-size:27px}
+@keyframes floatBag{to{transform:translateY(-4px) rotate(5deg)}}
+button{background:#e0ebdf;border-radius:18px;transition:transform .18s}
+button:active{transform:scale(.96)}
+button.primary{background:#103f35;color:#ecffd8}
+#Scan>button:nth-of-type(3){background:none;padding:6px;text-decoration:underline}
+#statusText{text-align:center;font-size:13px;color:#527365}
+#Scan details{margin:14px 0;background:white;padding:16px;border-radius:18px}
+nav{box-shadow:0 -6px 24px #103f350a;border-radius:24px 24px 0 0}
+nav button.active{background:#d3fa97}
+#readings,#list,#entries button,#summary,#common{background:white;padding:14px 18px;border-radius:20px;margin:12px 0}
+#readings div:last-child,#list details:last-child{border:0}
+#Result article{background:#103f35}
+#rating{animation:pop .65s cubic-bezier(.18,.85,.32,1.3) both!important}
+@keyframes pop{from{opacity:0;transform:scale(.5) rotate(-20deg)}to{opacity:1;transform:none}}
+#period{font:inherit;border:0;background:#dcf6b9;padding:12px;border-radius:14px}
+@media(max-height:700px){.hero h1{font-size:30px;margin:12px 0 6px}#Scan .hero{padding:14px}header{margin-bottom:12px}}
 </style>
-<header>Nutrinova <small style="font:14px system-ui;letter-spacing:0">v1.8.1</small></header>
+<header><svg width="44" height="44" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="28" fill="#103f35"/><path fill="#fffbe9" d="M31 77V34Q31 29 37 29H42L67 59V49H77V77H67L41 46V77Z"/><path fill="#caff72" d="M56 42Q55 25 80 24Q80 44 63 44L73 31Z"/></svg>Nutrinova<small>v2.1.0</small></header>
 <section id="Loading" hidden><article><div class="orbit"><div class="sweep"><img id="loadingImage" alt=""></div><i></i><i></i><i></i></div><h2>Inside your pack</h2><p id="stage" role="status"></p><progress id="scanProgress" max="1"></progress></article></section>
 <section id="Scan">
-<article><div class="art"><div class="pack">Oats</div></div><h1>Read your label</h1>Fill the frame with the nutrition table, including the per 100 g heading or serving weight.</article>
-<button class="primary" onclick="camera.click()">Take a photo</button><button onclick="gallery.click()">Choose a photo</button>
+<article class="hero"><div class="target"><div class="bag"><b>oats</b><span>✳</span></div></div><h1>Scan a label</h1><p>Include the nutrition table and the serving size in your photo.</p></article>
+<button class="primary" onclick="camera.click()">Open camera</button><button onclick="gallery.click()">Choose a photo</button>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden>
 <input id="gallery" type="file" accept="image/*" hidden>
-<p id="statusText" role="status">Offline scanning is on by default.</p>
+<p id="statusText" role="status">Offline scanning · Photos stay on this device.</p>
 <button onclick="review({},'')">Enter values manually</button>
 </section>
 <section id="Retry" hidden>
@@ -72,7 +101,8 @@ Ingredients, separated by commas<textarea id="ingredients"></textarea><button cl
 <section id="History" hidden><h2>Food log</h2><div id="entries"></div></section>
 <section id="Insights" hidden><h2>Nutrinova Wrap</h2><select id="period" onchange="wrap()"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><p id="summary"></p><h3>Frequent ingredients</h3><p id="common"></p></section>
 <nav><button onclick="show('Scan')">Scan</button><button onclick="show('History')">History</button><button onclick="show('Insights')">Insights</button></nav>
-<script src="tesseract.min.js"></script><script src="model.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
+<script src="tesseract.min.js"></script><script src="model.js"></script><script src="native.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
+
 
 
 

@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'com.nutrinova.label'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        minSdk 26
+        targetSdk 35
+        versionCode 13
+        versionName '2.1.0'
+    }
+    sourceSets.main {
+        manifest.srcFile 'android-local/AndroidManifest.xml'
+        java.srcDirs = ['android-local']
+        res.srcDirs = ['android-local/res']
+        assets.srcDirs = ['web']
+    }
+}
+dependencies { implementation 'com.google.mlkit:text-recognition:16.0.1' }
+if (System.getenv("NOVA_OUTPUT")) layout.buildDirectory.set(file(System.getenv("NOVA_OUTPUT")))

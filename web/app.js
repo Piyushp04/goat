@@ -82,11 +82,22 @@ async function readPhoto(canvas,sourceImage=canvas){
   stage.textContent='Finding the nutrition table…';
   try{
     const base=new URL('.',location.href).href;
+        let best=await readTogether(canvas,async()=>window.NativeReader?nativeScan(canvas):null);
+    const failures=best?.failures||[];
+    if(!best || (!best.uncertain && missingFields(best).length)){
     worker ||= await timed(createOfflineWorker(base));
     stage.textContent='Locating the columns…';
-    let best;
+    const partial=best;
+    best=null;
     if(sourceImage.height>900){
       best=await readRuledTable(sourceImage).catch(()=>undefined);
+    }
+    if(!best && sourceImage.width>sourceImage.height){
+      // Try the compact text pass before processing large landscape images.
+      await timed(worker.setParameters({tessedit_pageseg_mode:'6'}),5000);
+      const {data}=await timed(worker.recognize(canvas));
+      const quick=model.extract(data.text);
+      if(!missingFields(quick).length && quick.grams && !/100\s*ml/i.test(data.text))best=quick;
     }
     if(!best)best=await readGrid(sourceImage).catch(()=>undefined);
     for(const mode of best && !missingFields(best).length?[]:['6','3']){
@@ -105,10 +116,17 @@ async function readPhoto(canvas,sourceImage=canvas){
       }
       if(!missingFields(best).length)break;
     }
+    if(partial && missingFields(partial).length<missingFields(best).length)best=partial;
+    }
     const gaps=missingFields(best);
     if(!gaps.length){
       review(best,photoUrl);
+      product.value=best.name||'';
       facts.requestSubmit();
+      if(best.provider){
+        current.warning=best.provider+' · Check against the pack. '+(best.note||'');
+        caution.textContent=current.warning;
+      }
       if(best.duplicate || best.gramsUnclear){
         current.warning=[best.gramsUnclear?'Assumed 100 g. Verify the unit on the pack.':'',best.duplicate?'Two saturated fat rows detected. Score uses the first. Check the oil type on the pack.':''].join(' ').trim();
         caution.textContent=current.warning;
@@ -117,7 +135,7 @@ async function readPhoto(canvas,sourceImage=canvas){
         current.grams=best.grams;
         basis.textContent='Per 100 g · converted from '+best.grams+' g';
       }
-      if(!best.ingredients && current && !Result.hidden){
+      if(worker && !best.ingredients && current && !Result.hidden){
         const pending=current;
         readingIngredients=true;
         list.textContent='Reading ingredients…';
@@ -139,6 +157,8 @@ async function readPhoto(canvas,sourceImage=canvas){
       }
     }else{
       missing.textContent=gaps.length===requiredFields.length?'Couldn’t identify a clear per 100 g column.':'Still needed: '+gaps.map(k=>names[k]).join(', ');
+      if(failures.length)missing.textContent=failures.join(' / ')+' · '+missing.textContent;
+      if(best.uncertain)missing.textContent+=' Check the units and oil variant. Take a close-up or try Parallel AI scan.';
       detected.replaceChildren();
       for(const [key,value] of Object.entries(best.values)){
         const row=document.createElement('p');
@@ -319,7 +339,7 @@ async function timed(job,limit=30000){
 // WebView routes local assets through the page, but worker imports can bypass it.
 async function createOfflineWorker(base){
   const [core,script,language]=await Promise.all(
-    ['tesseract-core-lstm.wasm.js','worker.min.js','eng.traineddata.gz'].map(async name=>{
+    ['tesseract-core-lstm.wasm.js','worker.min.js',window.NativeReader?'eng.traineddata':'eng.traineddata.gz'].map(async name=>{
       const response=await fetch(base+name);
       if(!response.ok)throw new Error('Missing OCR file: '+name);
       return response.arrayBuffer();
@@ -384,3 +404,6 @@ async function scanIngredients(file){
     list.scrollIntoView({block:'center'});
   }
 }
+
+
+

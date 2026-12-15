@@ -66,7 +66,7 @@ if(typeof module!=='undefined')module.exports=Layout;
 if(typeof document!=='undefined'){
   // Local-mean threshold copes with shadows and light-on-dark printing.
   function prepare(image,threshold){
-    const s=Math.min(5,2200/Math.max(image.width,image.height));
+    const s=Math.min(3,(threshold?1800:1300)/Math.max(image.width,image.height));
     const c=document.createElement('canvas');
     const W=c.width=Math.round(image.width*s),H=c.height=Math.round(image.height*s);
     const x=c.getContext('2d',{willReadFrequently:true});
@@ -98,7 +98,15 @@ if(typeof document!=='undefined'){
         if(line&&!title){const k=source.width/picture.width;title={x0:line.bbox.x0*k,x1:line.bbox.x1*k,y0:line.bbox.y0*k};}
         const parsed=Layout.parse(lines);
         found=found?Layout.merge(found,parsed):parsed;
-        text=text||model.extract(data.text).ingredients;
+        const simple=model.extract(data.text);
+        text=text||simple.ingredients;
+        // Single-column gram labels can be read without a second image pass.
+        if(!threshold && !missingFields(simple).length && !parsed.duplicate &&
+           !/100\s*ml|%\s*(rda|dv)/i.test(data.text) &&
+           Object.entries(parsed.values).every(([key,v])=>simple.values[key]===v) &&
+           (simple.grams || !missingFields(parsed).length)){
+          return {...simple,unit:'g'};
+        }
       }
       return found;
     }
@@ -112,7 +120,7 @@ if(typeof document!=='undefined'){
     }
     window.isDrink=found.unit==='ml';
     if(Object.keys(found.values).length<2)return;
-    return {drink:found.unit==="ml",values:found.values,ingredients:text,duplicate:found.duplicate};
+    return {grams:found.grams,drink:found.unit==="ml",values:found.values,ingredients:text,duplicate:found.duplicate};
   };
 
   const CODES={'102':'Tartrazine, a colour','110':'Sunset yellow, a colour','150':'Caramel colour','202':'Potassium sorbate, a preservative','211':'Sodium benzoate, a preservative','322':'Lecithin, an emulsifier','330':'Citric acid, an acidity regulator','412':'Guar gum, a thickener','415':'Xanthan gum, a thickener','471':'Mono- and diglycerides, emulsifiers','500':'Sodium carbonates, raising agents','503':'Ammonium carbonates, raising agents','621':'Monosodium glutamate, a flavour enhancer','627':'Disodium guanylate, a flavour enhancer','631':'Disodium inosinate, a flavour enhancer'};

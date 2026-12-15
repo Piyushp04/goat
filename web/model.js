@@ -739,11 +739,13 @@ function extract(text) {
   const normalized = text.replace(/\s+/g,' ').replace(/\b[Il1][0Oo]{2}\s*(?:g(?:ms?)?|9)\b/gi,'100 g');
   const headerLine=lines.find(line=>/\b[1Il][0Oo]{2}\s*(?:g(?:ms?)?|9)\b/i.test(line));
   const reversed=headerLine && /per\s*serv.*?\b[1Il][0Oo]{2}\s*g/i.test(headerLine);
+  const explicit=lines.find(row=>/\bper\s*100\s*(?:g(?:ms?)?|ml)\b/i.test(row));
+  const drink=Boolean(explicit && /100\s*ml\b/i.test(explicit));
   const header=normalized.match(/100 g|per\s*serv|%\s*rda/i);
   const values = {};
   const serving = normalized.match(/(?:per serving|serving size)\s*[:(]?\s*(\d+(?:\.\d+)?)\s*g\b/i);
   const grams = serving && !/100\s*(?:g|ml)\b|per container|per pack/i.test(normalized) ? Number(serving[1]) : 0;
-  if (reversed || (header && /^100/i.test(header[0])) || grams>0) {
+  if (explicit || reversed || (header && /^100/i.test(header[0])) || grams>0) {
     const names = {
       calories: /^(?:\W*)(?:energy|calories)/i,
       protein_g: /\bprotein\b/i,
@@ -767,7 +769,7 @@ function extract(text) {
       if(value<=limit) values[field]=String(value);
     }
   }
-  return { text, values, grams, ingredients: parseIngredients(text.split(/nutritional information|do not buy|store in a cool/i)[0]).join(', ') };
+  return { text, values, grams, drink, ingredients: parseIngredients(text.split(/nutritional information|do not buy|store in a cool/i)[0]).join(', ') };
 }
 function score(values, drink) {
   const model = calculateFsaNpmScore(values, { amount_g: 100 });
