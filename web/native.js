@@ -34,7 +34,7 @@ function parseLocal(words){
     .replace(/^\W*sod[li1]u[mn]/i,'Sodium')
     .replace(/\([o09]\)/gi,'(g)'));
   const text=cleaned.join('\n');
-  const data=model.extract(text);
+  const data=servingTable(text)||model.extract(text);
   data.duplicate=lines.filter(s=>/\bsaturated\s*fat/i.test(s)).length>1;
   return data;
 }
@@ -74,3 +74,5 @@ async function nativeScan(canvas){
   const next=parseLocal(await recognizeLocal(enhanced));
   return missingFields(next).length<missingFields(result).length?next:result;
 }
+
+

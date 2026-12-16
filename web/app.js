@@ -1,4 +1,5 @@
 function beginScan(){
+  globalThis.scanStarted=Date.now();
   show('Loading');
   stage.textContent='Preparing your photo…';
   scanProgress.removeAttribute('value');
@@ -131,6 +132,14 @@ async function readPhoto(canvas,sourceImage=canvas){
         current.warning=[best.gramsUnclear?'Assumed 100 g. Verify the unit on the pack.':'',best.duplicate?'Two saturated fat rows detected. Score uses the first. Check the oil type on the pack.':''].join(' ').trim();
         caution.textContent=current.warning;
       }
+      if(best.backupNotice){current.warning=best.backupNotice+" · "+(current.warning||"Offline result.");caution.textContent=current.warning;}
+      if(best.sugarUpper||best.corrected){
+        current.sugarUpper=best.sugarUpper;
+        current.warning=[current.warning,best.corrected?'Saturated fat decimal restored using % Daily Value. Check the pack.':'',best.sugarUpper?'Sugar is an upper limit. The score uses that limit.':''].filter(Boolean).join(' ');
+        caution.textContent=current.warning;
+        const amount=readings.querySelector('[data-field="total_sugars_g"]');
+        if(amount&&best.sugarUpper)amount.textContent='< '+current.values.total_sugars_g;
+      }
       if(best.grams){
         current.grams=best.grams;
         basis.textContent='Per 100 g · converted from '+best.grams+' g';
@@ -156,9 +165,9 @@ async function readPhoto(canvas,sourceImage=canvas){
         }finally{readingIngredients=false}
       }
     }else{
-      missing.textContent=gaps.length===requiredFields.length?'Couldn’t identify a clear per 100 g column.':'Still needed: '+gaps.map(k=>names[k]).join(', ');
+      missing.textContent=gaps.length===requiredFields.length?'Couldn’t read the serving size or nutrition table.':'Still needed: '+gaps.map(k=>names[k]).join(', ');
       if(failures.length)missing.textContent=failures.join(' / ')+' · '+missing.textContent;
-      if(best.uncertain)missing.textContent+=' Check the units and oil variant. Take a close-up or try Parallel AI scan.';
+      if(best.uncertain)missing.textContent+=' Take a closer photo with the serving size and all nutrition rows.';
       detected.replaceChildren();
       for(const [key,value] of Object.entries(best.values)){
         const row=document.createElement('p');
@@ -177,7 +186,7 @@ async function readPhoto(canvas,sourceImage=canvas){
       selection=null;
       show('Retry');
     }
-    statusText.textContent='Ready for another label.';
+    statusText.textContent=readers.Gemini?'Gemini enabled · Photos sent to Google.':'Ready for another label.';
   }catch(error){
     show('Scan');
     console.error(error);
@@ -279,7 +288,7 @@ function result(item,saved){
   for(const [key,value] of Object.entries(item.values||{})){
     const row=document.createElement('div');
     const amount=document.createElement('strong');
-    amount.textContent=value;
+    amount.dataset.field=key;amount.textContent=(item.sugarUpper&&key==='total_sugars_g'?'< ':'')+value;
     row.append(names[key],amount);
     readings.append(row);
   }
@@ -404,6 +413,8 @@ async function scanIngredients(file){
     list.scrollIntoView({block:'center'});
   }
 }
+
+
 
 
 

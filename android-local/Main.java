@@ -15,6 +15,7 @@ public class Main extends Activity {
     super.onCreate(state);
     web=new WebView(this);
     setContentView(web);
+    web.addJavascriptInterface(new ReaderSettings(this), "ReaderSettings");
     web.addJavascriptInterface(new LabelReader(web), "NativeReader");
     ((android.view.View)web.getParent()).setOnApplyWindowInsetsListener((view,insets)->{
       view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
@@ -66,6 +67,7 @@ public class Main extends Activity {
     pending=null;
   }
 }
+
 
 
 

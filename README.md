@@ -1,6 +1,6 @@
-# Nutrinova 2.1.0
+# Nutrinova 2.3.0
 
-The Android WebView app reads labels offline using bundled ML Kit Latin text recognition and a Tesseract fallback, with a ruled-table reader and word-position parsing. History stays on the device. Optional AI sends the label to each provider enabled for the session (OpenAI and/or Google). Requests run concurrently with on-device recognition. The first complete reading wins. Both providers may charge for the request. Use your own account on a trusted device. Clear keys to return to offline mode. For public distribution route requests through an authenticated backend. Run node test-parallel.cjs to check the race with simulated responses.
+The Android WebView app reads labels offline using bundled ML Kit Latin text recognition and a Tesseract fallback, with a ruled-table reader and word-position parsing. History stays on the device. Optional AI sends the label to each provider enabled in settings (OpenAI and/or Google). Requests run concurrently with on-device recognition. Android encrypts the Gemini key using Android Keystore until cleared. Gemini takes priority for up to ten seconds. OpenAI is session only. A completed backup can supply the score if Gemini fails. Both providers may charge for the request. Use your own account on a trusted device. Clear keys to return to offline mode. For public distribution route requests through an authenticated backend. Run node test-parallel.cjs to check the race with simulated responses.
 
 ## Run the web app
 Install Node.js 20 or later. From this folder run `node scanner/serve.js` and visit http://localhost:8095/ in Chrome. Stop with Ctrl+C. The included web assets are ready to use. The server listens on the local network.
@@ -16,6 +16,8 @@ English printed labels for solid foods work best. Check ambiguous units and rows
 
 ## Credits
 Based on https://github.com/dhwanisinghal-sudo/food-label-reader (root package declares ISC). OCR uses Tesseract.js, Tesseract.js Core and @tesseract.js-data/eng. See licenses and scanner/package-lock.json.
+
+
 
 
 

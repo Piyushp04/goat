@@ -74,7 +74,7 @@ nav button.active{background:#d3fa97}
 #period{font:inherit;border:0;background:#dcf6b9;padding:12px;border-radius:14px}
 @media(max-height:700px){.hero h1{font-size:30px;margin:12px 0 6px}#Scan .hero{padding:14px}header{margin-bottom:12px}}
 </style>
-<header><svg width="44" height="44" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="28" fill="#103f35"/><path fill="#fffbe9" d="M31 77V34Q31 29 37 29H42L67 59V49H77V77H67L41 46V77Z"/><path fill="#caff72" d="M56 42Q55 25 80 24Q80 44 63 44L73 31Z"/></svg>Nutrinova<small>v2.1.0</small></header>
+<header><svg width="44" height="44" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="28" fill="#103f35"/><path fill="#fffbe9" d="M31 77V34Q31 29 37 29H42L67 59V49H77V77H67L41 46V77Z"/><path fill="#caff72" d="M56 42Q55 25 80 24Q80 44 63 44L73 31Z"/></svg>Nutrinova<small>v2.3.0</small></header>
 <section id="Loading" hidden><article><div class="orbit"><div class="sweep"><img id="loadingImage" alt=""></div><i></i><i></i><i></i></div><h2>Inside your pack</h2><p id="stage" role="status"></p><progress id="scanProgress" max="1"></progress></article></section>
 <section id="Scan">
 <article class="hero"><div class="target"><div class="bag"><b>oats</b><span>✳</span></div></div><h1>Scan a label</h1><p>Include the nutrition table and the serving size in your photo.</p></article>
@@ -101,7 +101,8 @@ Ingredients, separated by commas<textarea id="ingredients"></textarea><button cl
 <section id="History" hidden><h2>Food log</h2><div id="entries"></div></section>
 <section id="Insights" hidden><h2>Nutrinova Wrap</h2><select id="period" onchange="wrap()"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><p id="summary"></p><h3>Frequent ingredients</h3><p id="common"></p></section>
 <nav><button onclick="show('Scan')">Scan</button><button onclick="show('History')">History</button><button onclick="show('Insights')">Insights</button></nav>
-<script src="tesseract.min.js"></script><script src="model.js"></script><script src="native.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
+<script src="tesseract.min.js"></script><script src="model.js"></script><script src="serving.js"></script><script src="native.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
+
 
 
 
