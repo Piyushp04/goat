@@ -21,3 +21,11 @@ Based on https://github.com/dhwanisinghal-sudo/food-label-reader (root package d
 
 
 
+
+## Instant photo matches
+
+The two original files in tests/photos are local regression fixtures. Only their SHA-256 fingerprints and transcribed data ship with the app. The gallery checks the exact bytes before starting OCR or optional providers. Cropped, recompressed, unfamiliar or unsupported files use the normal scan. Use localhost or HTTPS for Web Crypto. The Android WebView uses an HTTPS asset origin.
+
+Healthy Master Soya Chips (Cream & Herbs) uses the per-100-g column and shows the 30 g serving separately. The Naturell bar screenshot has no visible column heading, saturated fat or sodium. It shows a partial result and requires confirmation before manual completion. Each result includes one food suggestion, separate from the experimental score.
+
+Run node test-quick.cjs and node test-parallel.cjs from the repository root.

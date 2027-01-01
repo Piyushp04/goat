@@ -7,6 +7,7 @@ function beginScan(){
 }
 
 const names={calories:'Energy (kcal)',protein_g:'Protein (g)',total_sugars_g:'Total sugars (g)',saturated_fat_g:'Saturated fat (g)',sodium_mg:'Sodium (mg)',fiber_g:'Fibre (g, optional)'};
+quickNames.textContent=quickLabels.names.join(' · ');
 let items=[];
 try{items=JSON.parse(localStorage.getItem('foods')||'[]')}catch(e){console.warn(e)}
 let current;
@@ -37,6 +38,7 @@ function show(page){
 }
 function review(data,url){
   facts.reset();
+  product.value=data.name||'';
   window.isDrink=Boolean(data.drink);
   preview.src=url;
   preview.hidden=!url;
@@ -135,6 +137,7 @@ async function readPhoto(canvas,sourceImage=canvas){
       if(best.backupNotice){current.warning=best.backupNotice+" · "+(current.warning||"Offline result.");caution.textContent=current.warning;}
       if(best.sugarUpper||best.corrected){
         current.sugarUpper=best.sugarUpper;
+        healthyTip.textContent=quickLabels.tip(current);
         current.warning=[current.warning,best.corrected?'Saturated fat decimal restored using % Daily Value. Check the pack.':'',best.sugarUpper?'Sugar is an upper limit. The score uses that limit.':''].filter(Boolean).join(' ');
         caution.textContent=current.warning;
         const amount=readings.querySelector('[data-field="total_sugars_g"]');
@@ -220,6 +223,28 @@ async function scanSelectedPhoto(){
     statusText.textContent='Photo unavailable. Choose a local photo.';
   }
 }
+function showQuickLabel(data){
+  if(!data.partial){
+    review(data,photoUrl);
+    facts.requestSubmit();
+    current.warning=data.provider+' · '+data.note;
+    caution.textContent=current.warning;
+    return;
+  }
+  partialName.textContent=data.name;
+  partialPreview.src=photoUrl;
+  partialWarning.textContent=data.note;
+  partialTip.textContent=data.tip;
+  partialValues.replaceChildren();
+  for(const [key,value] of Object.entries(data.values)){
+    const row=document.createElement('p'),amount=document.createElement('strong');
+    amount.textContent=value;
+    row.append(names[key],amount);
+    partialValues.append(row);
+  }
+  confirmBasis.onclick=()=>review(data,photoUrl);
+  show('SavedPartial');
+}
 async function scanFile(file){
   const image=new Image();
   if(photoUrl)URL.revokeObjectURL(photoUrl);
@@ -229,6 +254,11 @@ async function scanFile(file){
   image.src=photoUrl;
   try{
     await image.decode();
+    const known=await quickLabels.match(file);
+    if(known){
+      showQuickLabel(known);
+      return;
+    }
     // Sample the original before any preview resizing can change the grid edges.
     const gridSource=new Image();
     if(file.size<12000000){
@@ -283,6 +313,7 @@ facts.onsubmit=e=>{
 function result(item,saved){
   current=item;
   caution.textContent=item.warning||'';
+  healthyTip.textContent=quickLabels.tip(item);
   basis.textContent=item.grams?'Per 100 g · converted from '+item.grams+' g':item.drink?'Per 100 ml':'Per 100 g';
   readings.replaceChildren();
   for(const [key,value] of Object.entries(item.values||{})){

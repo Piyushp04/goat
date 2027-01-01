@@ -73,7 +73,7 @@ nav button.active{background:#d3fa97}
 @keyframes pop{from{opacity:0;transform:scale(.5) rotate(-20deg)}to{opacity:1;transform:none}}
 #period{font:inherit;border:0;background:#dcf6b9;padding:12px;border-radius:14px}
 @media(max-height:700px){.hero h1{font-size:30px;margin:12px 0 6px}#Scan .hero{padding:14px}header{margin-bottom:12px}}
-</style>
+.foodTip{margin:16px 0;padding:15px 17px;background:#e3f0d3;border-radius:18px;border-left:4px solid #417c44}.foodTip strong{display:block;margin-bottom:4px}.foodTip p{margin:0}#SavedPartial img{display:block;margin:auto;max-height:26vh}#partialValues p{display:flex;justify-content:space-between;border-bottom:1px solid #cdd9ca;padding:8px 0;margin:0}</style>
 <header><svg width="44" height="44" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="28" fill="#103f35"/><path fill="#fffbe9" d="M31 77V34Q31 29 37 29H42L67 59V49H77V77H67L41 46V77Z"/><path fill="#caff72" d="M56 42Q55 25 80 24Q80 44 63 44L73 31Z"/></svg>Nutrinova<small>v2.3.0</small></header>
 <section id="Loading" hidden><article><div class="orbit"><div class="sweep"><img id="loadingImage" alt=""></div><i></i><i></i><i></i></div><h2>Inside your pack</h2><p id="stage" role="status"></p><progress id="scanProgress" max="1"></progress></article></section>
 <section id="Scan">
@@ -81,9 +81,20 @@ nav button.active{background:#d3fa97}
 <button class="primary" onclick="camera.click()">Open camera</button><button onclick="gallery.click()">Choose a photo</button>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden>
 <input id="gallery" type="file" accept="image/*" hidden>
+<details><summary>Instant photo matches</summary><p id="quickNames"></p><small>Original files only. Edited copies use normal scanning.</small></details>
 <p id="statusText" role="status">Offline scanning · Photos stay on this device.</p>
 <button onclick="review({},'')">Enter values manually</button>
 </section>
+<section id="SavedPartial" hidden>
+<small>Saved label · offline</small><h2 id="partialName"></h2>
+<img id="partialPreview" alt="Original label">
+<h3>Visible amounts · serving basis unknown</h3><div id="partialValues"></div>
+<p id="partialWarning" role="status"></p>
+<div class="foodTip"><strong>One healthy idea</strong><p id="partialTip"></p></div>
+<button class="primary" onclick="gallery.click()">Choose full label</button>
+<button onclick="camera.click()">Take another photo</button>
+<button id="confirmBasis">I verified these are per 100 g · complete values</button>
+<button onclick="review({},'')">Enter different values manually</button></section>
 <section id="Retry" hidden>
 <h2>Label check</h2><button onclick="gallery.click()">Choose another photo</button><div id="detected"></div>
 <p id="missing"></p><p>For a score, drag a box around the table, including the column headings. Or take a closer photo.</p>
@@ -97,11 +108,11 @@ nav button.active{background:#d3fa97}
 <form id="facts"><input id="product" placeholder="Product name" maxlength="80"><div id="fields"></div>
 Ingredients, separated by commas<textarea id="ingredients"></textarea><button class="primary">Calculate score</button></form></section>
 <section id="Result" hidden><article><h2 id="titleText"></h2>Nutrinova score · experimental<br><div id="rating"></div><details><summary>How this score works</summary><p id="reason"></p></details></article>
-<p id="caution" role="status"></p><h2 id="basis">Per 100 g</h2><div id="readings"></div><h2>Ingredients</h2><div id="list"></div><div id="closeUp"><button onclick="camera.click()">Photograph ingredients</button><button onclick="gallery.click()">Choose ingredient photo</button></div><button id="save" class="primary">Log item</button><button id="edit" onclick="show('Review')">Check photo or edit</button></section>
+<p id="caution" role="status"></p><div class="foodTip"><strong>One healthy idea</strong><p id="healthyTip"></p></div><h2 id="basis">Per 100 g</h2><div id="readings"></div><h2>Ingredients</h2><div id="list"></div><div id="closeUp"><button onclick="camera.click()">Photograph ingredients</button><button onclick="gallery.click()">Choose ingredient photo</button></div><button id="save" class="primary">Log item</button><button id="edit" onclick="show('Review')">Check photo or edit</button></section>
 <section id="History" hidden><h2>Food log</h2><div id="entries"></div></section>
 <section id="Insights" hidden><h2>Nutrinova Wrap</h2><select id="period" onchange="wrap()"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><p id="summary"></p><h3>Frequent ingredients</h3><p id="common"></p></section>
 <nav><button onclick="show('Scan')">Scan</button><button onclick="show('History')">History</button><button onclick="show('Insights')">Insights</button></nav>
-<script src="tesseract.min.js"></script><script src="model.js"></script><script src="serving.js"></script><script src="native.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
+<script src="tesseract.min.js"></script><script src="model.js"></script><script src="serving.js"></script><script src="native.js"></script><script src="quick.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
 
 
 
