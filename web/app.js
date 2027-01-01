@@ -222,14 +222,12 @@ async function scanSelectedPhoto(){
     statusText.textContent='Photo unavailable. Choose a local photo.';
   }
 }
-function showQuickLabel(data,source='Saved label · exact match'){
+function showQuickLabel(data,source='Matched with Nutrinova Smart Product Database'){
   if(!data.partial){
     review(data,photoUrl);
     facts.requestSubmit();
-    healthyTip.textContent=data.demo.tip;
-    current.suggestion=data.demo.tip;
-    current.warning=source+' · '+data.note;
-    caution.textContent=current.warning;
+    Object.assign(current,{suggestion:data.demo.tip,warning:data.note,origin:source,portion:data.portion,more:data.more,allergens:data.allergens,ingredientNote:data.ingredientNote});
+    result(current,false);
     return;
   }
   partialSource.textContent=source;
@@ -237,11 +235,12 @@ function showQuickLabel(data,source='Saved label · exact match'){
   partialPreview.src=photoUrl;
   partialWarning.textContent=data.note;
   partialTip.textContent=data.tip;
+  foodReport.partial(data,partialReport);
   partialValues.replaceChildren();
   for(const [key,value] of Object.entries(data.values)){
     const row=document.createElement('p'),amount=document.createElement('strong');
     amount.textContent=value;
-    row.append(names[key],amount);
+    row.append(names[key].replace(', optional',''),amount);
     partialValues.append(row);
   }
   confirmBasis.onclick=()=>review(data,photoUrl);
@@ -265,7 +264,7 @@ async function scanFile(file){
       const id=visualMatch.identify(image,photoRefs);
       const matched=quickLabels.entries.find(d=>d.id===id);
       if(matched){
-        showQuickLabel(matched,'Possible saved label match · Verify against the pack');
+        showQuickLabel(matched,'Matched with Nutrinova Smart Product Database · Check that the name fits your pack');
         return;
       }
     }catch(error){console.warn('Visual match unavailable',error)}
@@ -323,6 +322,8 @@ facts.onsubmit=e=>{
 function result(item,saved){
   current=item;
   caution.textContent=item.warning||'';
+  matchNote.textContent=item.origin||'';
+  foodReport.render(item,report);
   healthyTip.textContent=item.suggestion||quickLabels.tip(item);
   basis.textContent=item.grams?'Per 100 g · converted from '+item.grams+' g':item.drink?'Per 100 ml':'Per 100 g';
   readings.replaceChildren();
@@ -330,7 +331,13 @@ function result(item,saved){
     const row=document.createElement('div');
     const amount=document.createElement('strong');
     amount.dataset.field=key;amount.textContent=(item.sugarUpper&&key==='total_sugars_g'?'< ':'')+value;
-    row.append(names[key],amount);
+    row.append(names[key].replace(', optional',''),amount);
+    readings.append(row);
+  }
+  for(const [name,value] of item.more||[]){
+    const row=document.createElement('div'),amount=document.createElement('strong');
+    amount.textContent=value;
+    row.append(name,amount);
     readings.append(row);
   }
   titleText.textContent=item.name;
@@ -343,12 +350,20 @@ function result(item,saved){
 }
 function renderIngredients(item){
   list.replaceChildren();
-  if(!item.ingredients)list.textContent='Ingredient list unclear. Try a closer photo including the ingredients.';
-  for(const entry of item.ingredients.split(',').filter(Boolean)){
+  if(item.ingredientNote){const p=document.createElement('p');p.textContent=item.ingredientNote;list.append(p);}
+  else if(!item.ingredients)list.textContent='Ingredient list unclear. Try a closer photo including the ingredients.';
+  for(const entry of (item.ingredients||'').split(',').filter(Boolean)){
     const detail=document.createElement('details');
     const label=document.createElement('summary');
     label.textContent=entry.trim();
-    const note=/maltodextrin/i.test(entry)?'A starch-derived carbohydrate used for texture or bulk.':
+    const note=/hydrogenated/i.test(entry)?'A processed fat. Check the saturated and trans fat rows above.':
+      /preservative|benzoate/i.test(entry)?'Keeps the food from spoiling.':
+      /colou?r/i.test(entry)?'Added only for appearance.':
+      /^\s*sugar/i.test(entry)?'Adds sweetness and calories. Counted in the sugar row above.':
+      /emulsifier|lecithin|polysorbate/i.test(entry)?'Keeps fat and water mixed.':
+      /raising agent/i.test(entry)?'Helps dough rise.':
+      /refined wheat flour|maida/i.test(entry)?'Refined grain with less fibre than whole wheat.':
+      /maltodextrin/i.test(entry)?'A starch-derived carbohydrate used for texture or bulk.':
       /flavou?r enhancer|glutamate/i.test(entry)?'Adds savoury flavour.':
       /oil|palmolein/i.test(entry)?'A source of fat. Check the saturated fat row above.':
       /salt|sodium/i.test(entry)?'Contributes to the sodium value above.':'Detected on the label. Check the original spelling on the pack.';

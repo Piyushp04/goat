@@ -1,4 +1,4 @@
-# Nutrinova 2.3.2
+# Nutrinova 2.4.0
 
 The Android WebView app reads labels offline using bundled ML Kit Latin text recognition and a Tesseract fallback, with a ruled-table reader and word-position parsing. History stays on the device. Optional AI sends the label to each provider enabled in settings (OpenAI and/or Google). Requests run concurrently with on-device recognition. Android encrypts the Gemini key using Android Keystore until cleared. Gemini takes priority for up to ten seconds. OpenAI is session only. A completed backup can supply the score if Gemini fails. Both providers may charge for the request. Use your own account on a trusted device. Clear keys to return to offline mode. For public distribution route requests through an authenticated backend. Run node test-parallel.cjs to check the race with simulated responses.
 
@@ -31,3 +31,7 @@ The full scanner in web/index.html uses exact file matches before OCR on secure 
 The bundle contains the supplied photos. Keep it private unless you have permission to share them.
 
 Run npm ci --prefix tests from the repository root. Rebuild with node tests/build-photos.cjs then node tests/build-demo.cjs. Run node test-quick.cjs, node tests/presentation.cjs, node tests/angles.cjs, node tests/chrome.cjs (requires Chrome) and node test-parallel.cjs.
+
+## Result report
+
+web/report.js turns the label numbers into the full report (summary, levels, reasons, suggestions). It is rule based and works for any scanned label. The eight sample products come from the bundled product database in web/quick.js, and the app marks those results. Run node tests/report.cjs to check all eight at phone size.

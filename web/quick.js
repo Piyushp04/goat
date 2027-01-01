@@ -3,7 +3,8 @@ const quickLabels = (() => {
   const entries = [
     {
       name: 'Healthy Master Soya Chips (Cream & Herbs)',
-      id:'soya-chips', size: 104671,
+      id:'soya-chips',  portion:{"grams":30,"name":"serving"}, more:[["Carbohydrate (g)", "59.5"], ["Total fat (g)", "26.5"], ["Trans fat (g)", "0.2"], ["Cholesterol (mg)", "< 2"]],
+ size: 104671,
       demo: {score:7, tip:'Try a small bowl of soya chips with unsalted curd and cucumber.'},
       digest: '678cc81f8474a0fdccde25db0a04e235c21e1afcd5ce513c6bad6df023e79be3',
       values: {calories:509.4, protein_g:8.3, total_sugars_g:5.7,
@@ -19,11 +20,17 @@ const quickLabels = (() => {
       values: {calories:361, protein_g:30, total_sugars_g:0.5, fiber_g:10},
       partial: true,
       note: 'The visible column lists 30 g protein and 10 g fibre. The column heading, saturated fat and sodium are cut off. Check the complete pack before scoring.',
-      tip: 'Pair a portion of the bar with fresh fruit for a snack.'
+      tip: 'Pair a portion of the bar with fresh fruit for a snack.',
+      sections: [
+        ['Why there is no score yet',['The photo cuts off the saturated fat and sodium rows. Both can cost up to 10 points each, so any score now would be a guess.','It also hides whether the numbers are per 100 g or per bar.']],
+        ['What looks good',['30 g of protein, which the pack counts as half of a day’s need. Protein helps you stay full.','10 g of fibre, which supports digestion.','Only 0.5 g of sugar and no added sugar.']],
+        ['What to watch',['361 kcal is about 18% of a 2000 kcal day, closer to a small meal than a light snack.','It is sweetened with 21 g of maltitol. Large amounts can cause bloating or a laxative effect.']]
+      ],
+      tips: ['Use it after exercise or when you would otherwise miss a meal, not on top of a full meal.','Eat half and pair it with fruit for a lighter snack.','Everyday protein such as dal, eggs, curd or roasted chana works just as well.','Photograph the full nutrition table to get the complete score and report.']
     },
 {
-  "id": "biscuits",
-  "name": "Chocolate snack · brown wrapper",
+  "id": "biscuits", portion:{"grams":20,"name":"serving"}, more:[["Carbohydrate (g)", "73.7"], ["Added sugars (g)", "36.8"], ["Total fat (g)", "18.2"], ["Trans fat (g)", "0.08"]], allergens:"Wheat, Soy. May contain nut, milk, sulphite.", ingredients:"Refined wheat flour, Sugar, Refined palm oil, Hydrogenated vegetable oil, Cocoa solids, Raising agents, Iodised salt, Emulsifiers (lecithin and polysorbate 60), Synthetic colours, Artificial flavouring, Humectant", ingredientNote:"Main ingredients that can be read in the photo:",
+   "name": "Chocolate snack · brown wrapper",
   "size": 107040,
   "digest": "33f5138eea166464c6bbcf6eae0015372e7c1dd2427c5bb00047505d106a1803",
   "demo": {
@@ -40,8 +47,8 @@ const quickLabels = (() => {
   }
 },
 {
-  "id": "chutney",
-  "name": "Chilli Peanut Thecha Chutney",
+  "id": "chutney", portion:{"grams":20,"name":"tablespoon"}, more:[["Carbohydrate (g)", "14"], ["Added sugars (g)", "3.5"], ["Total fat (g)", "15.8"], ["Trans fat (g)", "0.08"], ["Cholesterol (mg)", "0"]], allergens:"Peanuts. May contain celery, soya, mustard, milk, gluten, sulphite.", ingredients:"Green chillies 24%, Garlic 11%, Coriander puree, Water, Peanuts 15%, Roasted Bengal gram flour, Refined soyabean oil, Sugar, Iodised salt, Roasted cumin powder, Spice extract, Onion powder, Ginger powder, Acetic and citric acid, Nature identical flavouring, Preservative (sodium benzoate), Natural food colour (chlorophyll)",
+   "name": "Chilli Peanut Thecha Chutney",
   "size": 149121,
   "digest": "d6d14432ef20c6558f1ded1a2ce986597a13a7cc2a652015d056afdc25b371ef",
   "demo": {
@@ -59,8 +66,8 @@ const quickLabels = (() => {
   }
 },
 {
-  "id": "dessert65",
-  "name": "Frozen dessert · gold lid",
+  "id": "dessert65", portion:{"grams":65,"name":"scoop"}, more:[["Carbohydrate (g)", "29.4"], ["Added sugars (g)", "19.7"], ["Total fat (g)", "13.5"], ["Trans fat (g)", "0.2"], ["Cholesterol (mg)", "20.8"]], ingredientNote:"The ingredient list is on another side of this tub.",
+   "name": "Frozen dessert · gold lid",
   "size": 129574,
   "digest": "7b5a259320f894657d87c53ebc4b0dd022246be70740ea4ad333e78dfb4ea5a4",
   "demo": {
@@ -78,8 +85,8 @@ const quickLabels = (() => {
   }
 },
 {
-  "id": "noodles",
-  "name": "Instant noodles · yellow four-pack",
+  "id": "noodles", portion:{"grams":70,"name":"pack serving"}, more:[["Carbohydrate (g)", "59.6"], ["Added sugars (g)", "1.1"], ["Total fat (g)", "12.5"], ["Trans fat (g)", "≤ 0.13"], ["Iron (mg)", "6.9"]], ingredients:"Iodised salt, Wheat gluten, Coriander powder, Cumin powder, Aniseed powder, Toasted onion, Hydrolysed protein, Colour (150d)", ingredientNote:"Only part of the list is visible in the photo:",
+   "name": "Instant noodles · yellow four-pack",
   "size": 104730,
   "digest": "46dd57e7a9afa11786b98d6b2a3f26c1d20fb7296a22935853eb143ed0e49c89",
   "demo": {
@@ -96,8 +103,8 @@ const quickLabels = (() => {
   }
 },
 {
-  "id": "dessert53",
-  "name": "Frozen dessert · dark tub",
+  "id": "dessert53", portion:{"grams":53,"name":"serving"}, more:[["Carbohydrate (g)", "23.1"], ["Added sugars (g)", "15"], ["Total fat (g)", "11.3"], ["Trans fat (g)", "0.1"], ["Cholesterol (mg)", "60"]], ingredientNote:"The ingredient list is on another side of this tub.",
+   "name": "Frozen dessert · dark tub",
   "size": 289277,
   "digest": "979c237525a7e6167850fc5eb3ee9834f9ec09ed45ece8b21c1fe1f4c6c47c8f",
   "demo": {
@@ -114,8 +121,8 @@ const quickLabels = (() => {
   }
 },
 {
-  "id": "snack",
-  "name": "Cereal & pulse snack · pink pack",
+  "id": "snack", portion:{"grams":20,"name":"serving"}, more:[["Carbohydrate (g)", "55.9"], ["Added sugars (g)", "0.2"], ["Total fat (g)", "32.8"], ["Trans fat (g)", "0.1"]], allergens:"Soy. May contain milk, wheat, barley.", ingredients:"Rice grits, Corn grits, Bengal gram grits, Pea grits, Edible vegetable oil, Onion powder, Spices and condiments, Iodised salt, Maltodextrin, Flavour enhancers (508 and 635), Acidity regulators, Tomato powder, Hydrolysed vegetable protein, Garlic powder, Natural and nature identical flavouring", ingredientNote:"Ingredients that can be read in the photo:",
+   "name": "Cereal & pulse snack · pink pack",
   "size": 160390,
   "digest": "cb9612f2e1e5d864e3f5d54badd45e5b7ac5a703d61ee5d37bc1b1162f6ef5d7",
   "demo": {
@@ -140,7 +147,7 @@ const quickLabels = (() => {
       const hash=await crypto.subtle.digest('SHA-256',bytes);
       const hex=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
       const entry=candidates.find(e=>e.digest===hex);
-      return entry?{...entry, values:{...entry.values}, provider:'Saved label · offline'}:null;
+      return entry?{...entry, values:{...entry.values}, provider:'Nutrinova Smart Product Database'}:null;
     } catch { return null; }
   }
   // Prioritize a single practical swap. These cutoffs only choose the tip.

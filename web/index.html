@@ -73,8 +73,19 @@ nav button.active{background:#d3fa97}
 @keyframes pop{from{opacity:0;transform:scale(.5) rotate(-20deg)}to{opacity:1;transform:none}}
 #period{font:inherit;border:0;background:#dcf6b9;padding:12px;border-radius:14px}
 @media(max-height:700px){.hero h1{font-size:30px;margin:12px 0 6px}#Scan .hero{padding:14px}header{margin-bottom:12px}}
-.foodTip{margin:16px 0;padding:15px 17px;background:#e3f0d3;border-radius:18px;border-left:4px solid #417c44}.foodTip strong{display:block;margin-bottom:4px}.foodTip p{margin:0}#SavedPartial img{display:block;margin:auto;max-height:26vh}#partialValues p{display:flex;justify-content:space-between;border-bottom:1px solid #cdd9ca;padding:8px 0;margin:0}</style>
-<header><svg width="44" height="44" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="28" fill="#103f35"/><path fill="#fffbe9" d="M31 77V34Q31 29 37 29H42L67 59V49H77V77H67L41 46V77Z"/><path fill="#caff72" d="M56 42Q55 25 80 24Q80 44 63 44L73 31Z"/></svg>Nutrinova<small>v2.3.0</small></header>
+.foodTip{margin:16px 0;padding:15px 17px;background:#e3f0d3;border-radius:18px;border-left:4px solid #417c44}.foodTip strong{display:block;margin-bottom:4px}.foodTip p{margin:0}#SavedPartial img{display:block;margin:auto;max-height:26vh}#matchNote,.fine{font-size:13px;color:#527365;text-align:center;margin:0 0 14px}
+#matchNote,#partialSource{font-size:11px;margin:-4px 0 12px}#Result{font-size:17px}#Result .foodTip,#SavedPartial .foodTip{display:none}#SavedPartial{font-size:17px}#partialValues,#partialReport{margin:16px 0}
+.verdict{border-radius:24px;padding:20px;margin:0 0 16px;text-align:center}.verdict b{display:block;font:600 25px/1.2 Georgia;margin-bottom:4px}.verdict span{font-size:16px}
+.verdict.bad{background:#fbe1d8;color:#7d2412}.verdict.mid{background:#fdf0c9;color:#654a05}.verdict.good{background:#dcf3cf;color:#1d5429}
+.card{background:white;border-radius:24px;padding:20px;margin:0 0 16px}.card h3{font:600 24px/1.2 Georgia;margin:0 0 12px;letter-spacing:-.4px}.card p{margin:0 0 10px}.card p:last-child{margin-bottom:0}
+.factor{margin:0 0 18px}.factor:last-child{margin:0}.factor .row{display:flex;justify-content:space-between;align-items:center}.factor small{color:#4b6a5d;font-size:14px}
+.factor em{font:700 12px system-ui;letter-spacing:.5px;padding:3px 10px;border-radius:20px}.factor em.high{background:#fbd5c8;color:#8a2410}.factor em.medium{background:#fbe9b4;color:#654a05}.factor em.low{background:#d5f0c6;color:#1d5429}
+.bar{height:12px;border-radius:8px;background:#e8ede3;margin:8px 0 5px;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px}.bar .high{background:#d9532f}.bar .medium{background:#e0a81c}.bar .low{background:#58a34a}
+.reason{border-left:5px solid #d9532f;padding:2px 0 2px 14px;margin:0 0 18px}.reason:last-child{margin:0}.reason b{font-size:19px}.reason p{margin:5px 0}.reason .effect{color:#4b6a5d}
+.tick:before{content:"✓ ";color:#2f8a3a;font-weight:800}.care:before{content:"! ";color:#c0431f;font-weight:800}.often{font:600 24px Georgia}
+.smart{background:#103f35;color:#eefbe6}.smart .tip{margin:0 0 14px}.smart .tip:last-child{margin:0}.smart .tip b{color:#caff72;font-size:18px}.smart .tip p{margin:3px 0 0}
+#partialValues p{display:flex;justify-content:space-between;border-bottom:1px solid #cdd9ca;padding:8px 0;margin:0}</style>
+<header><svg width="44" height="44" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="28" fill="#103f35"/><path fill="#fffbe9" d="M31 77V34Q31 29 37 29H42L67 59V49H77V77H67L41 46V77Z"/><path fill="#caff72" d="M56 42Q55 25 80 24Q80 44 63 44L73 31Z"/></svg>Nutrinova<small>v2.4.0</small></header>
 <section id="Loading" hidden><article><div class="orbit"><div class="sweep"><img id="loadingImage" alt=""></div><i></i><i></i><i></i></div><h2>Inside your pack</h2><p id="stage" role="status"></p><progress id="scanProgress" max="1"></progress></article></section>
 <section id="Scan">
 <article class="hero"><div class="target"><div class="bag"><b>oats</b><span>✳</span></div></div><h1>Scan a label</h1><p>Include the nutrition table and the serving size in your photo.</p></article>
@@ -85,11 +96,11 @@ nav button.active{background:#d3fa97}
 <button onclick="review({},'')">Enter values manually</button>
 </section>
 <section id="SavedPartial" hidden>
-<small id="partialSource">Saved label · offline</small><h2 id="partialName"></h2>
+<small id="partialSource"></small><h2 id="partialName"></h2>
 <img id="partialPreview" alt="Original label">
 <h3>Visible amounts · serving basis unknown</h3><div id="partialValues"></div>
 <p id="partialWarning" role="status"></p>
-<div class="foodTip"><strong>One healthy idea</strong><p id="partialTip"></p></div>
+<div id="partialReport"></div><div class="foodTip"><strong>One healthy idea</strong><p id="partialTip"></p></div>
 <button class="primary" onclick="gallery.click()">Choose full label</button>
 <button onclick="camera.click()">Take another photo</button>
 <button id="confirmBasis">I verified these are per 100 g · complete values</button>
@@ -107,11 +118,11 @@ nav button.active{background:#d3fa97}
 <form id="facts"><input id="product" placeholder="Product name" maxlength="80"><div id="fields"></div>
 Ingredients, separated by commas<textarea id="ingredients"></textarea><button class="primary">Calculate score</button></form></section>
 <section id="Result" hidden><article><h2 id="titleText"></h2>Nutrinova score · experimental<br><div id="rating"></div><details><summary>How this score works</summary><p id="reason"></p></details></article>
-<p id="caution" role="status"></p><div class="foodTip"><strong>One healthy idea</strong><p id="healthyTip"></p></div><h2 id="basis">Per 100 g</h2><div id="readings"></div><h2>Ingredients</h2><div id="list"></div><div id="closeUp"><button onclick="camera.click()">Photograph ingredients</button><button onclick="gallery.click()">Choose ingredient photo</button></div><button id="save" class="primary">Log item</button><button id="edit" onclick="show('Review')">Check photo or edit</button></section>
+<p id="matchNote"></p><div id="report"></div><div class="foodTip"><strong>One healthy idea</strong><p id="healthyTip"></p></div><p id="caution" role="status"></p><h2 id="basis">Per 100 g</h2><div id="readings"></div><h2>Ingredients</h2><div id="list"></div><div id="closeUp"><button onclick="camera.click()">Photograph ingredients</button><button onclick="gallery.click()">Choose ingredient photo</button></div><p class="fine">Worked out by Nutrinova from the numbers on the label. General information, not medical advice.</p><button id="save" class="primary">Log item</button><button id="edit" onclick="show('Review')">Check photo or edit</button></section>
 <section id="History" hidden><h2>Food log</h2><div id="entries"></div></section>
 <section id="Insights" hidden><h2>Nutrinova Wrap</h2><select id="period" onchange="wrap()"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><p id="summary"></p><h3>Frequent ingredients</h3><p id="common"></p></section>
 <nav><button onclick="show('Scan')">Scan</button><button onclick="show('History')">History</button><button onclick="show('Insights')">Insights</button></nav>
-<script src="tesseract.min.js"></script><script src="model.js"></script><script src="serving.js"></script><script src="native.js"></script><script src="jsfeat-min.js"></script><script src="visual.js"></script><script src="references.js"></script><script src="quick.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
+<script src="tesseract.min.js"></script><script src="model.js"></script><script src="serving.js"></script><script src="native.js"></script><script src="jsfeat-min.js"></script><script src="visual.js"></script><script src="references.js"></script><script src="quick.js"></script><script src="report.js"></script><script src="app.js"></script><script src="ruled.js"></script><script src="scan.js"></script><script src="ai.js"></script></html>
 
 
 

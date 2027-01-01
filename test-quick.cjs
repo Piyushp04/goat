@@ -1,7 +1,7 @@
 // Load the actual UI logic with minimal controls. No network or OCR.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('web/index.html','utf8');
-function element(){return {value:'',dataset:{},children:[],hidden:true,append(...nodes){this.children.push(...nodes)},
+function element(){return {value:'',style:{setProperty(){}},dataset:{},children:[],hidden:true,append(...nodes){this.children.push(...nodes)},
  replaceChildren(){this.children=[]},insertAdjacentHTML(){},removeAttribute(){}}}
 const sections=[...html.matchAll(/<section id="(\w+)"/g)].map(m=>m[1]);
 const ui=Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(m=>[m[1],{...element(),id:m[1]}]));
@@ -14,7 +14,7 @@ const env=vm.createContext({...ui,console,crypto:require('node:crypto').webcrypt
  FormData:class{*[Symbol.iterator](){for(const [k,f] of Object.entries(fields))yield [k,f.value]}},
  document:{querySelectorAll:s=>s==='section'?sections.map(id=>ui[id]):[],createElement:element}});
 env.window=env;env.scrollTo=()=>{};
-for(const f of ['model','quick','app'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),env);
+for(const f of ['model','quick','report','app'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),env);
 const run=s=>vm.runInContext(s,env);
 const bytes=f=>fs.readFileSync('tests/photos/'+f+'.jpeg');
 (async()=>{
@@ -26,6 +26,9 @@ const bytes=f=>fs.readFileSync('tests/photos/'+f+'.jpeg');
  assert.equal(run('current.values.calories'),509.4);
  assert.match(ui.healthyTip.textContent,/unsalted/);
  assert.match(ui.caution.textContent,/30 g/);
+ const words=n=>(n.textContent||'')+' '+(n.children||[]).map(words).join(' ');
+ const text=words(ui.report);
+ for(const part of [/1 out of 10/,/Full summary/,/Why you should not eat this often/,/High in saturated fat/,/Too much salt/,/Healthier swap/,/extra careful/])assert.match(text,part);
  console.log(ui.titleText.textContent,ui.rating.textContent,ui.healthyTip.textContent);
  await env.scanFile(new Blob([bar]));
  assert.equal(ui.SavedPartial.hidden,false);
@@ -42,7 +45,12 @@ const bytes=f=>fs.readFileSync('tests/photos/'+f+'.jpeg');
  for(const row of run('quickLabels.entries')){
    await env.scanFile(new Blob([bytes(row.id)]));
    assert.equal(ui[row.partial?'SavedPartial':'Result'].hidden,false);
-   assert.match((row.partial?ui.partialSource:ui.caution).textContent,/Saved label/);
+   assert.match((row.partial?ui.partialSource:ui.matchNote).textContent,/Smart Product Database/);
+   if(!row.partial){
+     const made=run('foodReport.build(current)');
+     assert.equal(made.factors.reduce((n,f)=>n+f.points,0),run('current.penalties'),row.id);
+     assert.ok(made.summary.length>=3&&made.tips.length>=3&&ui.report.children.length>=6);
+   }else assert.ok(ui.partialReport.children.length>=4);
    assert.ok((row.partial?ui.partialTip:ui.healthyTip).textContent);
  }
  assert.doesNotMatch(html,/demoMode|Presentation mode|sampleGrid/);
