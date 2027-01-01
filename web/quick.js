@@ -4,6 +4,7 @@ const quickLabels = (() => {
     {
       name: 'Healthy Master Soya Chips (Cream & Herbs)',
       size: 104671,
+      demo: {score:7, tip:'Try a small bowl of soya chips with plain curd and cucumber.'},
       digest: '678cc81f8474a0fdccde25db0a04e235c21e1afcd5ce513c6bad6df023e79be3',
       values: {calories:509.4, protein_g:8.3, total_sugars_g:5.7,
                saturated_fat_g:11.7, sodium_mg:869, fiber_g:13.9},
@@ -13,6 +14,7 @@ const quickLabels = (() => {
     {
       name: 'Naturell protein bar (partial label)',
       size: 84336,
+      demo: {score:8, tip:'Pair a portion of the protein bar with an apple for a quick snack.'},
       digest: '4ccf3e6de52f195f18f020f2431686686a53931a57d609f476ce10062fd2dae7',
       values: {calories:361, protein_g:30, total_sugars_g:0.5, fiber_g:10},
       partial: true,

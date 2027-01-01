@@ -224,6 +224,17 @@ async function scanSelectedPhoto(){
   }
 }
 function showQuickLabel(data){
+  if(demoMode.checked && data.demo){
+    demoName.textContent=data.name;
+    demoRating.textContent=data.demo.score+'/10';
+    demoTip.textContent=data.demo.tip;
+    actualResult.onclick=()=>{
+      demoMode.checked=false;
+      showQuickLabel(data);
+    };
+    show('Demo');
+    return;
+  }
   if(!data.partial){
     review(data,photoUrl);
     facts.requestSubmit();
