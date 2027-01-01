@@ -52,6 +52,19 @@ const bytes=f=>fs.readFileSync('tests/photos/'+f+'.jpeg');
    if(page==='Result')assert.equal(ui.rating.textContent,'1/10');
  }
  console.log('Both fictional scores and return to real results passed');
+ for(const row of run('quickLabels.entries')){
+   ui.demoMode.checked=true;
+   ui.demoMode.onchange();
+   assert.equal(ui.sampleGrid.children.length,8);
+   await env.scanFile(new Blob([bytes(row.id)]));
+   assert.equal(ui.Demo.hidden,false);
+   assert.equal(ui.demoName.textContent,row.name);
+   assert.equal(ui.demoSummary.textContent,row.note);
+   assert.ok(ui.demoTip.textContent);
+   ui.actualResult.onclick();
+   assert.equal(ui[row.partial?'SavedPartial':'Result'].hidden,false);
+ }
+ console.log('All eight exact scans and demo exits passed');
  const quick=run('quickLabels');
  chips[600]^=1;
  assert.equal(await quick.match(new Blob([chips])),null);

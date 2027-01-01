@@ -223,13 +223,33 @@ async function scanSelectedPhoto(){
     statusText.textContent='Photo unavailable. Choose a local photo.';
   }
 }
-function showQuickLabel(data){
+function samples(){
+  sampleGrid.hidden=!demoMode.checked;
+  if(!demoMode.checked||sampleGrid.children.length)return;
+  for(const data of quickLabels.entries){
+    const button=document.createElement('button'),img=document.createElement('img');
+    img.src=data.id+'.jpeg';img.alt='';
+    button.append(img,data.name);
+    button.onclick=()=>{
+      if(photoUrl)URL.revokeObjectURL(photoUrl);
+      photoUrl=img.src;
+      showQuickLabel(data,'Gallery sample');
+    };
+    sampleGrid.append(button);
+  }
+}
+demoMode.onchange=samples;
+samples();
+function showQuickLabel(data,source='Exact photo'){
   if(demoMode.checked && data.demo){
     demoName.textContent=data.name;
+    demoSummary.textContent=data.note;
+    demoSource.textContent=source+' · Example score only';
+    actualResult.textContent=source==='Visual match'?'Check saved label for this match':'See actual label result';
     demoRating.textContent=data.demo.score+'/10';
     demoTip.textContent=data.demo.tip;
     actualResult.onclick=()=>{
-      demoMode.checked=false;
+      demoMode.checked=false; samples();
       showQuickLabel(data);
     };
     show('Demo');
@@ -238,7 +258,9 @@ function showQuickLabel(data){
   if(!data.partial){
     review(data,photoUrl);
     facts.requestSubmit();
-    current.warning=data.provider+' · '+data.note;
+    healthyTip.textContent=data.demo.tip;
+    current.suggestion=data.demo.tip;
+    current.warning=(data.provider||'Saved label · offline')+' · '+data.note;
     caution.textContent=current.warning;
     return;
   }
@@ -268,6 +290,18 @@ async function scanFile(file){
     const known=await quickLabels.match(file);
     if(known){
       showQuickLabel(known);
+      return;
+    }
+    if(demoMode.checked){
+      const id=visualMatch.identify(image,photoRefs);
+      const matched=quickLabels.entries.find(d=>d.id===id);
+      if(matched){
+        showQuickLabel(matched,'Visual match');
+      }else{
+        show('Scan');samples();
+        statusText.textContent='No reliable match. Tap the matching sample or try a clearer photo.';
+        sampleGrid.scrollIntoView({block:'center'});
+      }
       return;
     }
     // Sample the original before any preview resizing can change the grid edges.
@@ -324,7 +358,7 @@ facts.onsubmit=e=>{
 function result(item,saved){
   current=item;
   caution.textContent=item.warning||'';
-  healthyTip.textContent=quickLabels.tip(item);
+  healthyTip.textContent=item.suggestion||quickLabels.tip(item);
   basis.textContent=item.grams?'Per 100 g · converted from '+item.grams+' g':item.drink?'Per 100 ml':'Per 100 g';
   readings.replaceChildren();
   for(const [key,value] of Object.entries(item.values||{})){

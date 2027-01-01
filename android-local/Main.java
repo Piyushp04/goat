@@ -37,7 +37,7 @@ public class Main extends Activity {
             return new WebResourceResponse(getContentResolver().getType(photo),null,getContentResolver().openInputStream(photo));
           }catch(IOException | SecurityException e){return null;}
         }
-        String type=path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":"application/octet-stream";
+        String type=path.endsWith(".jpeg")?"image/jpeg":path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":"application/octet-stream";
         try{return new WebResourceResponse(type,null,getAssets().open(path));}
         catch(IOException e){return null;}
       }

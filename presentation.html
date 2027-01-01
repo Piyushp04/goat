@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nutrinova · Label gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(14px,4vw,44px);max-width:1150px;background:#f7f7ef;color:#143d32;font:17px/1.45 system-ui,sans-serif}
+header,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header strong{font-size:26px;letter-spacing:-1.3px}
+small{font-size:12px;letter-spacing:1.3px;font-weight:750;text-transform:uppercase}
+header small{background:#e1edcf;padding:7px 13px;border-radius:30px}
+button,label{border:none;background:#174c3c;color:white;cursor:pointer;padding:13px 19px;border-radius:14px;font:inherit;font-weight:650}
+label:focus-within,button:focus-visible{outline:3px solid #e18738}
+input{position:absolute;width:1px;height:1px;opacity:0}
+.actions{justify-content:start}label+label,#back{background:#e1edcf;color:#143d32}
+h1,h2{font-size:clamp(30px,4vw,52px);line-height:1.06;letter-spacing:-.045em;margin:24px 0 16px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+#grid button{text-align:left;display:flex;flex-direction:column;gap:10px;background:white;color:inherit;box-shadow:0 2px 8px #143d3210;border:1px solid #dce3d6;padding:10px 10px 16px;font-size:15px}
+#grid img{width:100%;height:clamp(100px,17vh,185px);object-fit:cover;border-radius:9px}
+#grid button:hover{border-color:#174c3c}
+#result:not([hidden]){margin-top:22px;display:grid;grid-template-columns:37% 1fr;align-items:center;gap:4vw;background:white;border-radius:24px;padding:22px}
+#photo{width:100%;max-height:65vh;object-fit:contain;border-radius:14px;background:#f7f7ef}
+aside{background:#e6f4d3;padding:18px;border-radius:14px;margin:20px 0}
+#score{font-size:34px;font-weight:800;letter-spacing:-2px;margin-right:12px}
+#message{color:#45695c}footer{font-size:14px;margin-top:20px}
+@media(max-width:720px){#grid{grid-template-columns:1fr 1fr;gap:9px}#result:not([hidden]){grid-template-columns:1fr;padding:16px}#photo{max-height:25vh}button,label{font-size:15px;padding:12px}h2{margin:10px 0}}
+</style>
+<header><strong>Nutrinova</strong><small>Offline demo</small></header>
+<main id="home">
+<h1>What’s in your snack?</h1>
+<div class="actions"><label>Choose a photo<input id="upload" type="file" accept="image/*"></label><label>Use camera<input id="camera" type="file" capture="environment" accept="image/*"></label></div>
+<p role="status" id="message">Or tap any of these eight labels for an instant result.</p>
+<div id="grid"></div>
+</main>
+<section id="result" hidden>
+<img id="photo" alt="Saved reference label">
+<div><small id="source"></small><h2 id="product"></h2>
+<span id="score"></span><small>Fictional demo score</small>
+<p id="summary"></p>
+<aside><strong>Healthy suggestion</strong><div id="tip"></div></aside>
+<nav><button id="back">All photos</button><button id="next">Next label →</button></nav></div>
+</section>
+<footer>Label details come from the saved photos. Example scores are for presentation only and have no nutritional meaning.</footer>
+<script src="web/jsfeat-min.js"></script>
+<script src="web/visual.js"></script>
+<script src="web/references.js"></script>
+<script src="web/quick.js"></script>
+<script>
+const pics=/*PHOTO_DATA*/{};
+const el=id=>document.getElementById(id), rows=quickLabels.entries;
+let serial=0;
+function display(row,source){
+ serial++;
+ el('home').hidden=true;
+ el('result').hidden=false;
+ el('photo').src=pics[row.id];
+ el('source').textContent=source;
+ el('product').textContent=row.name;
+ el('summary').textContent=row.note;
+ el('score').textContent=row.demo.score+'/10';
+ el('tip').textContent=row.demo.tip;
+ el('next').onclick=()=>display(rows[(rows.findIndex(r=>r.id===row.id)+1)%rows.length],'Gallery sample');
+ window.scrollTo(0,0);
+}
+for(const row of rows){
+ const button=document.createElement('button'),img=document.createElement('img');
+ img.src=pics[row.id];img.alt='';
+ button.append(img,row.name);
+ button.onclick=()=>display(row,'Gallery sample');
+ el('grid').append(button);
+}
+const initial=el('message').textContent;
+el('back').onclick=()=>{
+ el('home').hidden=false;el('result').hidden=true;el('message').textContent=initial;
+ window.scrollTo(0,0);
+};
+async function scan(file){
+ if(!file)return;
+ const ticket=++serial;
+ el('message').textContent='Checking the eight saved labels…';
+ let url;
+ try{
+  const exact=await quickLabels.match(file);
+  if(ticket!==serial)return;
+  if(exact)return display(exact,'Exact photo');
+  const img=new Image();
+  img.src=url=URL.createObjectURL(file);
+  await img.decode();
+  if(ticket!==serial)return;
+  const id=visualMatch.identify(img,photoRefs);
+  if(id)return display(rows.find(row=>row.id===id),'Possible match · Check the saved photo');
+ }catch(error){console.warn(error)}
+ finally{if(url)URL.revokeObjectURL(url)}
+ if(ticket===serial)el('message').textContent='No clear match. Tap the label below or retake the photo with the full panel in focus.';
+}
+for(const id of ['upload','camera'])el(id).onchange=e=>{scan(e.target.files[0]);e.target.value=''};
+</script></html>

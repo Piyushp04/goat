@@ -24,8 +24,10 @@ Based on https://github.com/dhwanisinghal-sudo/food-label-reader (root package d
 
 ## Instant photo matches
 
-The two original files in tests/photos are local regression fixtures. Only their SHA-256 fingerprints and transcribed data ship with the app. The gallery checks the exact bytes before starting OCR or optional providers. Cropped, recompressed, unfamiliar or unsupported files use the normal scan. Use localhost or HTTPS for Web Crypto. The Android WebView uses an HTTPS asset origin.
+Open Nutrinova-Presentation.html directly in Chrome. Choose a file, use the camera on a supported phone, or select one of eight saved labels. Next label cycles through them. Scores here are fictional examples. The summaries and suggestions use the transcribed labels. For an uncertain shot, select the correct thumbnail manually. Visual matching compares these photos, so it may fail on a different side of the pack, glare, a tight crop or a changed label.
 
-Healthy Master Soya Chips (Cream & Herbs) uses the per-100-g column and shows the 30 g serving separately. The Naturell bar screenshot has no visible column heading, saturated fat or sodium. It shows a partial result and requires confirmation before manual completion. Each result includes one food suggestion, separate from the experimental score.
+The full scanner in web/index.html uses exact file matches before OCR on secure origins. Enable Presentation mode for approximate visual matches and the sample grid. Confirm the product before using saved values. The protein bar has an incomplete label and requires manual completion. The two dessert tubs use different serving weights.
 
-Run node test-quick.cjs and node test-parallel.cjs from the repository root.
+The bundle contains the supplied photos. Keep it private unless you have permission to share them.
+
+Run npm ci --prefix tests from the repository root. Rebuild with node tests/build-photos.cjs then node tests/build-demo.cjs. Run node test-quick.cjs, node tests/presentation.cjs, node tests/angles.cjs, node tests/chrome.cjs (requires Chrome) and node test-parallel.cjs.
