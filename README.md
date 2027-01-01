@@ -1,4 +1,4 @@
-# Nutrinova 2.3.0
+# Nutrinova 2.3.2
 
 The Android WebView app reads labels offline using bundled ML Kit Latin text recognition and a Tesseract fallback, with a ruled-table reader and word-position parsing. History stays on the device. Optional AI sends the label to each provider enabled in settings (OpenAI and/or Google). Requests run concurrently with on-device recognition. Android encrypts the Gemini key using Android Keystore until cleared. Gemini takes priority for up to ten seconds. OpenAI is session only. A completed backup can supply the score if Gemini fails. Both providers may charge for the request. Use your own account on a trusted device. Clear keys to return to offline mode. For public distribution route requests through an authenticated backend. Run node test-parallel.cjs to check the race with simulated responses.
 
@@ -26,7 +26,7 @@ Based on https://github.com/dhwanisinghal-sudo/food-label-reader (root package d
 
 Open Nutrinova-Presentation.html directly in Chrome. Choose a file, use the camera on a supported phone, or select one of eight saved labels. Next label cycles through them. Scores here are fictional examples. The summaries and suggestions use the transcribed labels. For an uncertain shot, select the correct thumbnail manually. Visual matching compares these photos, so it may fail on a different side of the pack, glare, a tight crop or a changed label.
 
-The full scanner in web/index.html uses exact file matches before OCR on secure origins. Enable Presentation mode for approximate visual matches and the sample grid. Confirm the product before using saved values. The protein bar has an incomplete label and requires manual completion. The two dessert tubs use different serving weights.
+The full scanner in web/index.html uses exact file matches before OCR on secure origins. The scanner checks for visual matches and labels possible saved results. Unmatched photos use normal OCR. Confirm the product before using saved values. The protein bar has an incomplete label and requires manual completion. The two dessert tubs use different serving weights.
 
 The bundle contains the supplied photos. Keep it private unless you have permission to share them.
 

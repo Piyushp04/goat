@@ -6,7 +6,7 @@ import android.database.Cursor;
 import java.io.*;
 
 public class Photo extends ContentProvider {
-  static final Uri URI=Uri.parse("content://com.nutrinova.label.photo/label.jpg");
+  static final Uri URI=Uri.parse("content://com.nutrinova.label.demo.photo/label.jpg");
   public boolean onCreate(){return true;}
   public String getType(Uri u){return "image/jpeg";}
   public ParcelFileDescriptor openFile(Uri u,String mode)throws FileNotFoundException {

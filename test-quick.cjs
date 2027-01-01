@@ -39,32 +39,14 @@ const bytes=f=>fs.readFileSync('tests/photos/'+f+'.jpeg');
  assert.equal(fields.protein_g.value,30);
  assert.equal(fields.total_sugars_g.value,0.5);
  assert.equal(fields.fiber_g.value,10);
- for(const [file,score,page] of [[chips,'7/10','Result'],[bar,'8/10','SavedPartial']]){
-   ui.demoMode.checked=true;
-   await env.scanFile(new Blob([file]));
-   assert.equal(ui.Demo.hidden,false);
-   assert.equal(ui.demoRating.textContent,score);
-   assert.ok(ui.demoTip.textContent);
-   assert.equal(run('items.length'),0);
-   ui.actualResult.onclick();
-   assert.equal(ui[page].hidden,false);
-   assert.equal(ui.demoMode.checked,false);
-   if(page==='Result')assert.equal(ui.rating.textContent,'1/10');
- }
- console.log('Both fictional scores and return to real results passed');
  for(const row of run('quickLabels.entries')){
-   ui.demoMode.checked=true;
-   ui.demoMode.onchange();
-   assert.equal(ui.sampleGrid.children.length,8);
    await env.scanFile(new Blob([bytes(row.id)]));
-   assert.equal(ui.Demo.hidden,false);
-   assert.equal(ui.demoName.textContent,row.name);
-   assert.equal(ui.demoSummary.textContent,row.note);
-   assert.ok(ui.demoTip.textContent);
-   ui.actualResult.onclick();
    assert.equal(ui[row.partial?'SavedPartial':'Result'].hidden,false);
+   assert.match((row.partial?ui.partialSource:ui.caution).textContent,/Saved label/);
+   assert.ok((row.partial?ui.partialTip:ui.healthyTip).textContent);
  }
- console.log('All eight exact scans and demo exits passed');
+ assert.doesNotMatch(html,/demoMode|Presentation mode|sampleGrid/);
+ console.log('All eight exact matches passed');
  const quick=run('quickLabels');
  chips[600]^=1;
  assert.equal(await quick.match(new Blob([chips])),null);

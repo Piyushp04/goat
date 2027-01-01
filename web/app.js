@@ -7,7 +7,6 @@ function beginScan(){
 }
 
 const names={calories:'Energy (kcal)',protein_g:'Protein (g)',total_sugars_g:'Total sugars (g)',saturated_fat_g:'Saturated fat (g)',sodium_mg:'Sodium (mg)',fiber_g:'Fibre (g, optional)'};
-quickNames.textContent=quickLabels.names.join(' · ');
 let items=[];
 try{items=JSON.parse(localStorage.getItem('foods')||'[]')}catch(e){console.warn(e)}
 let current;
@@ -223,47 +222,17 @@ async function scanSelectedPhoto(){
     statusText.textContent='Photo unavailable. Choose a local photo.';
   }
 }
-function samples(){
-  sampleGrid.hidden=!demoMode.checked;
-  if(!demoMode.checked||sampleGrid.children.length)return;
-  for(const data of quickLabels.entries){
-    const button=document.createElement('button'),img=document.createElement('img');
-    img.src=data.id+'.jpeg';img.alt='';
-    button.append(img,data.name);
-    button.onclick=()=>{
-      if(photoUrl)URL.revokeObjectURL(photoUrl);
-      photoUrl=img.src;
-      showQuickLabel(data,'Gallery sample');
-    };
-    sampleGrid.append(button);
-  }
-}
-demoMode.onchange=samples;
-samples();
-function showQuickLabel(data,source='Exact photo'){
-  if(demoMode.checked && data.demo){
-    demoName.textContent=data.name;
-    demoSummary.textContent=data.note;
-    demoSource.textContent=source+' · Example score only';
-    actualResult.textContent=source==='Visual match'?'Check saved label for this match':'See actual label result';
-    demoRating.textContent=data.demo.score+'/10';
-    demoTip.textContent=data.demo.tip;
-    actualResult.onclick=()=>{
-      demoMode.checked=false; samples();
-      showQuickLabel(data);
-    };
-    show('Demo');
-    return;
-  }
+function showQuickLabel(data,source='Saved label · exact match'){
   if(!data.partial){
     review(data,photoUrl);
     facts.requestSubmit();
     healthyTip.textContent=data.demo.tip;
     current.suggestion=data.demo.tip;
-    current.warning=(data.provider||'Saved label · offline')+' · '+data.note;
+    current.warning=source+' · '+data.note;
     caution.textContent=current.warning;
     return;
   }
+  partialSource.textContent=source;
   partialName.textContent=data.name;
   partialPreview.src=photoUrl;
   partialWarning.textContent=data.note;
@@ -292,18 +261,14 @@ async function scanFile(file){
       showQuickLabel(known);
       return;
     }
-    if(demoMode.checked){
+    try{
       const id=visualMatch.identify(image,photoRefs);
       const matched=quickLabels.entries.find(d=>d.id===id);
       if(matched){
-        showQuickLabel(matched,'Visual match');
-      }else{
-        show('Scan');samples();
-        statusText.textContent='No reliable match. Tap the matching sample or try a clearer photo.';
-        sampleGrid.scrollIntoView({block:'center'});
+        showQuickLabel(matched,'Possible saved label match · Verify against the pack');
+        return;
       }
-      return;
-    }
+    }catch(error){console.warn('Visual match unavailable',error)}
     // Sample the original before any preview resizing can change the grid edges.
     const gridSource=new Image();
     if(file.size<12000000){
