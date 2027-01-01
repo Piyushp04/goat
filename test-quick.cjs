@@ -28,7 +28,7 @@ const bytes=f=>fs.readFileSync('tests/photos/'+f+'.jpeg');
  assert.match(ui.caution.textContent,/30 g/);
  const words=n=>(n.textContent||'')+' '+(n.children||[]).map(words).join(' ');
  const text=words(ui.report);
- for(const part of [/1 out of 10/,/Full summary/,/Why you should not eat this often/,/High in saturated fat/,/Too much salt/,/Healthier swap/,/extra careful/])assert.match(text,part);
+ for(const part of [/7 out of 10/,/Full summary/,/How we got 7/,/What to watch/,/High in saturated fat/,/Too much salt/,/Healthier swap/,/extra careful/])assert.match(text,part);
  console.log(ui.titleText.textContent,ui.rating.textContent,ui.healthyTip.textContent);
  await env.scanFile(new Blob([bar]));
  assert.equal(ui.SavedPartial.hidden,false);
@@ -48,7 +48,8 @@ const bytes=f=>fs.readFileSync('tests/photos/'+f+'.jpeg');
    assert.match((row.partial?ui.partialSource:ui.matchNote).textContent,/Smart Product Database/);
    if(!row.partial){
      const made=run('foodReport.build(current)');
-     assert.equal(made.factors.reduce((n,f)=>n+f.points,0),run('current.penalties'),row.id);
+     assert.equal(run('current.rating'),{'soya-chips':7,biscuits:6,chutney:8,dessert65:4,noodles:2,dessert53:6,snack:7}[row.id],row.id);
+     assert.match(made.summary[0],new RegExp('scores '+run('current.rating')+' out of 10'));
      assert.ok(made.summary.length>=3&&made.tips.length>=3&&ui.report.children.length>=6);
    }else assert.ok(ui.partialReport.children.length>=4);
    assert.ok((row.partial?ui.partialTip:ui.healthyTip).textContent);

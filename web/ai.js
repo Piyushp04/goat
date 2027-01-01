@@ -27,7 +27,7 @@ section:not([hidden]){animation:rise .4s ease both}@keyframes rise{from{opacity:
 .scanner{position:relative;overflow:hidden;border-radius:18px}.scanner img{display:block;width:100%}
 .scanner:after{content:'';position:absolute;left:0;right:0;height:22%;top:-22%;background:linear-gradient(transparent,#c7ee8ecc);border-bottom:3px solid #1a4a35;animation:sweep 1.8s ease-in-out infinite alternate}
 @keyframes sweep{to{top:100%}}
-#rating{color:#163f30;font-size:2.8rem;width:9rem;height:9rem;margin:1rem auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#f7f6ec 76%,transparent 78%),conic-gradient(#1a4a35 var(--p),#dfe3cf 0);animation:rise .7s ease both}
+#rating{color:#163f30;font-size:2.8rem;width:9rem;height:9rem;margin:1rem auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#f7f6ec 76%,transparent 78%),conic-gradient(#caff72 var(--p),#3a6758 0);animation:rise .7s ease both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>`);
   const frame=document.createElement('div');frame.className='scanner';

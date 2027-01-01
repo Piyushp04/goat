@@ -8,7 +8,7 @@ function beginScan(){
 
 const names={calories:'Energy (kcal)',protein_g:'Protein (g)',total_sugars_g:'Total sugars (g)',saturated_fat_g:'Saturated fat (g)',sodium_mg:'Sodium (mg)',fiber_g:'Fibre (g, optional)'};
 let items=[];
-try{items=JSON.parse(localStorage.getItem('foods')||'[]')}catch(e){console.warn(e)}
+try{items=JSON.parse(localStorage.getItem('foods')||'[]');for(const item of items)if(item.values)item.rating=foodReport.rate(item).rating}catch(e){console.warn(e)}
 let current;
 for(const [key,name] of Object.entries(names)){
   const max=key==='calories'?900:key==='sodium_mg'?100000:100;
@@ -144,6 +144,8 @@ async function readPhoto(canvas,sourceImage=canvas){
       }
       if(best.grams){
         current.grams=best.grams;
+        current.portion={grams:best.grams,name:'serving'};
+        result(current,false);
         basis.textContent='Per 100 g · converted from '+best.grams+' g';
       }
       if(worker && !best.ingredients && current && !Result.hidden){
@@ -321,6 +323,7 @@ facts.onsubmit=e=>{
 };
 function result(item,saved){
   current=item;
+  item.rating=foodReport.rate(item).rating;
   caution.textContent=item.warning||'';
   matchNote.textContent=item.origin||'';
   foodReport.render(item,report);
@@ -342,7 +345,7 @@ function result(item,saved){
   }
   titleText.textContent=item.name;
   rating.textContent=item.rating+'/10';
-  reason.textContent='UK FSA model • '+item.penalties+' points for energy, sugars, saturated fat and sodium. '+item.credits+' credits for eligible protein and fibre. '+(item.drink?'Drink scale: we round 7 − ':'We round 8 − ')+'(points − credits) ÷ 3, capped at 0–10. Missing fibre and produce percentages get zero credit.';
+  reason.textContent='The Nutrinova score judges one serving. It starts at 10. Every 10% of an adult’s daily calories, sugar, saturated fat or sodium costs 1 point. Each nutrient in the UK “high” range per 100 '+(item.drink?'ml':'g')+' costs another 0.5. Protein and fibre earn up to 2 points back. If the serving size is not known, we use a typical '+(item.drink?'200 ml':'30 g')+'.';
   renderIngredients(item);
   save.hidden=edit.hidden=saved;
   closeUp.hidden=saved||Boolean(item.ingredients);
